@@ -41,7 +41,6 @@ use crate::plataforma::{carpeta_extensiones, con_extensiones, con_perfil, constr
 use crate::scripts::atajos_js;
 use serde_json::json;
 use std::cell::Cell;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Instant;
 use tao::event::{Event, WindowEvent};
@@ -104,35 +103,21 @@ fn main() -> wry::Result<()> {
 
     let proxy = event_loop.create_proxy();
     let barra_html = BARRA_HTML.replace("/*I18N*/", I18N_JS);
-    let mut nueva_barra = |extensiones: Option<&PathBuf>| {
-        let p = proxy.clone();
-        construir(
-            con_extensiones(
-                con_perfil(WebViewBuilder::new_with_web_context(&mut contexto))
-                    .with_html(barra_html.as_str())
-                    .with_bounds(rects(&window).0)
-                    .with_initialization_script(atajos_js())
-                    .with_ipc_handler(move |req| {
-                        let _ = p.send_event(Evento::Barra(req.into_body()));
-                    }),
-                extensiones,
-            ),
-            &window,
-            #[cfg(target_os = "linux")]
-            &contenedor,
-        )
-    };
-    // Las extensiones se instalan en el perfil, compartido por todas las pestañas: basta cargarlas
-    // una vez, con la barra. Si una carpeta rota impide crearla, se arranca sin extensiones.
-    let extensiones = carpeta_extensiones();
-    let barra = match nueva_barra(extensiones.as_ref()) {
-        Ok(b) => b,
-        Err(e) if extensiones.is_some() => {
-            eprintln!("no se pudieron cargar las extensiones: {e}");
-            nueva_barra(None)?
-        }
-        Err(e) => return Err(e),
-    };
+    let p = proxy.clone();
+    let barra = construir(
+        con_extensiones(
+            con_perfil(WebViewBuilder::new_with_web_context(&mut contexto))
+                .with_html(barra_html.as_str())
+                .with_bounds(rects(&window).0)
+                .with_initialization_script(atajos_js())
+                .with_ipc_handler(move |req| {
+                    let _ = p.send_event(Evento::Barra(req.into_body()));
+                }),
+        ),
+        &window,
+        #[cfg(target_os = "linux")]
+        &contenedor,
+    )?;
 
     let mut app = App {
         contexto,
@@ -161,7 +146,8 @@ fn main() -> wry::Result<()> {
         },
     };
     app.iniciar_barra();
-    extensiones::aplicar_desactivadas(&app.barra);
+    // En el perfil, compartido por todas las pestañas: basta con la barra.
+    extensiones::instalar(&app.barra, carpeta_extensiones());
     let _ = app.barra.evaluate_script(&format!("historial({})", json!(app.historial)));
     #[cfg(not(target_os = "windows"))]
     filtros::iniciar(app.fabrica.proxy.clone(), app.fabrica.filtro.clone());

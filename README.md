@@ -75,6 +75,7 @@ Para abrir directamente en incógnito, ejecuta `brandino --incognito`.
 Las extensiones no vienen incluidas en el repositorio.
 
 - **Windows:** copia la carpeta descomprimida de una extensión de Chrome dentro de `extensiones`, junto al ejecutable. Instala solo extensiones de confianza: Brandino no verifica su firma.
+  Para instalar o actualizar uBlock Origin Lite, cierra Brandino y ejecuta `powershell -ExecutionPolicy Bypass -File scripts\actualizar-ubol.ps1`. Repítelo de vez en cuando: sus filtros solo se actualizan con la extensión.
 - **macOS y Linux:** el motor no admite extensiones de Chrome. Para bloquear anuncios, copia uBlock Origin Lite descomprimido en `extensiones/ubol`, dentro de la carpeta de datos. Brandino convierte sus reglas al formato de WebKit; las que WebKit no puede expresar se omiten.
 
 ## Dónde se guardan los datos
