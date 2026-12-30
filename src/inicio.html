@@ -1,0 +1,126 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title></title>
+<style>
+html,body{margin:0;height:100%}
+body{font:15px system-ui,sans-serif;color:#fff;background:#1c1b22 center/cover no-repeat;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+/*FONDO*/
+button{font:inherit;cursor:pointer}
+#q{width:min(600px,90vw);height:44px;padding:0 18px;border:0;border-radius:22px;font:inherit;
+  background:rgba(255,255,255,.92);color:#000;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+#sitios{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:720px}
+.sitio{width:80px;text-align:center;color:#fff;text-decoration:none;font-size:12px;text-shadow:0 1px 3px #000}
+.sitio b{display:block;width:48px;height:48px;margin:0 auto 6px;border-radius:12px;
+  background:rgba(255,255,255,.92);padding:12px;box-sizing:border-box;color:#333;font-size:20px;line-height:24px}
+.sitio span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fondo{position:fixed;right:16px;bottom:16px}
+#fondo>button,#menu button{border:0;border-radius:8px;padding:8px 12px;background:rgba(255,255,255,.92);color:#000}
+#menu{position:absolute;right:0;bottom:44px;display:flex;flex-direction:column;gap:4px;white-space:nowrap}
+#menu[hidden]{display:none}
+body.oscuro #q,body.oscuro .sitio b,body.oscuro #fondo>button,body.oscuro #menu button{background:rgba(32,33,36,.92);color:#e8eaed}
+body.oscuro #q::placeholder{color:#9aa0a6}
+#galeria{position:fixed;inset:0;background:rgba(0,0,0,.88);overflow:auto;padding:24px;box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:max-content;gap:12px;align-content:start}
+#galeria[hidden]{display:none}
+#galeria button{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#333}
+#galeria button:focus,#galeria button:hover{border-color:#fff}
+#galeria img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#estado{position:fixed;left:16px;bottom:16px;margin:0;text-shadow:0 1px 3px #000}
+</style></head><body>
+<input id="q" autocomplete="off" spellcheck="false">
+<nav id="sitios" data-t-title="sitios_recientes"></nav>
+<div id="fondo">
+  <div id="menu" role="menu" hidden>
+    <button role="menuitem" id="deFoto" data-t="desde_fotos"></button>
+    <button role="menuitem" id="deGaleria" data-t="galeria"></button>
+    <button role="menuitem" id="quitar" data-t="quitar_fondo"></button>
+  </div>
+  <button id="abrirMenu" aria-haspopup="menu" aria-expanded="false" data-t="fondo"></button>
+</div>
+<input type="file" id="archivo" accept="image/*" hidden>
+<div id="galeria" role="dialog" data-t-title="galeria_titulo" hidden></div>
+<p id="estado" role="status"></p>
+<script>
+/*I18N*/
+const D = /*DATOS*/, SITIOS = D.sitios;
+const $ = id => document.getElementById(id);
+const estado = t => $('estado').textContent = t;
+traducir(D.idiomas, D.ajustes.idioma);
+document.body.classList.toggle('oscuro', D.ajustes.oscuro);
+document.title = tr('nueva_pestana');
+$('q').placeholder = tr('buscar_con', D.ajustes.buscadores[D.ajustes.buscador].nombre);
+$('q').setAttribute('aria-label', $('q').placeholder);
+
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && $('q').value.trim()) ipc.postMessage('ir:' + $('q').value); });
+
+// Sitios: enlaces normales (navegan en esta misma pestaña). textContent: las URLs vienen del historial.
+$('sitios').replaceChildren(...SITIOS.map(origen => {
+  const a = document.createElement('a'), span = document.createElement('span'), host = new URL(origen).hostname.replace(/^www\./, '');
+  a.className = 'sitio'; a.href = origen; a.title = origen;
+  // Solo la inicial: pedir favicon.ico a cada sitio del historial delataría ese historial en la red.
+  const b = document.createElement('b'); b.textContent = host[0].toUpperCase();
+  span.textContent = host;
+  a.append(b, span);
+  return a;
+}));
+
+// Menú del fondo
+function menu(abrir) { $('menu').hidden = !abrir; $('abrirMenu').setAttribute('aria-expanded', abrir); }
+$('abrirMenu').onclick = () => menu($('menu').hidden);
+$('deFoto').onclick = () => { menu(false); $('archivo').click(); };
+$('quitar').onclick = () => { menu(false); ipc.postMessage('fondo:'); document.body.style.backgroundImage = 'none'; };
+$('archivo').onchange = () => {
+  const f = $('archivo').files[0];
+  if (f) aplicar(URL.createObjectURL(f), false);
+  $('archivo').value = '';
+};
+
+// Se reescala al tamaño de la pantalla antes de guardar: un 4K decodificado son ~33 MB de RAM
+// en cada pestaña de inicio; a 1920 px son ~8 MB.
+function aplicar(src, remoto) {
+  estado(tr('cargando'));
+  const img = new Image();
+  if (remoto) img.crossOrigin = 'anonymous'; // sin esto el canvas queda "contaminado" y no se puede exportar
+  img.onload = () => {
+    const max = Math.min(2560, Math.round(screen.width * devicePixelRatio));
+    const k = Math.min(1, max / img.naturalWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    if (!remoto) URL.revokeObjectURL(src);
+    const dato = c.toDataURL('image/jpeg', 0.85);
+    ipc.postMessage('fondo:' + dato);
+    document.body.style.backgroundImage = 'url("' + dato + '")';
+    estado('');
+  };
+  img.onerror = () => estado(tr('error_imagen'));
+  img.src = src;
+}
+
+// Galería remota: Picsum (fotos de Unsplash, sin API key). Solo se contacta al abrirla.
+function cerrarGaleria() { $('galeria').hidden = true; $('galeria').replaceChildren(); } // liberar miniaturas
+$('deGaleria').onclick = async () => {
+  menu(false);
+  estado(tr('cargando_galeria'));
+  try {
+    const pagina = 1 + Math.floor(Math.random() * 30);
+    const fotos = await (await fetch('https://picsum.photos/v2/list?limit=24&page=' + pagina)).json();
+    $('galeria').replaceChildren(...fotos.map(f => {
+      const b = document.createElement('button'), img = document.createElement('img');
+      img.src = 'https://picsum.photos/id/' + encodeURIComponent(f.id) + '/440/248';
+      img.alt = tr('foto_de', f.author);
+      img.loading = 'lazy';
+      b.title = img.alt;
+      b.append(img);
+      b.onclick = () => { cerrarGaleria(); aplicar('https://picsum.photos/id/' + encodeURIComponent(f.id) + '/2560/1440', true); };
+      return b;
+    }));
+    $('galeria').hidden = false;
+    $('galeria').querySelector('button')?.focus();
+    estado('');
+  } catch { estado(tr('error_galeria')); }
+};
+$('galeria').onclick = e => { if (e.target === $('galeria')) cerrarGaleria(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarGaleria(); menu(false); } });
+</script></body></html>

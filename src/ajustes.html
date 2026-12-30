@@ -1,0 +1,265 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ajustes</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#f4f4f6;color:#222}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 16px}
+section{background:#fff;border-radius:10px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:16px;margin:0 0 12px}
+.fila{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+.fila:last-child{border-bottom:0}
+.fila .txt{flex:1;min-width:0}
+.fila small{display:block;color:#777;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nota{color:#666;font-size:12px;margin:8px 0 0;word-break:break-all}
+form{display:grid;gap:8px;margin-top:12px}
+input[type=text],select{font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:6px}
+button{font:inherit;padding:5px 12px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer}
+button:hover{background:#eee}
+button:disabled{opacity:.4;cursor:default}
+.error{color:#b00020;font-size:12px;min-height:1em}
+#estado{position:fixed;right:16px;bottom:16px;margin:0;padding:6px 12px;border-radius:6px;background:#222;color:#fff}
+#estado:empty{display:none}
+.yo{display:flex;align-items:center;gap:14px}
+.yo .txt{flex:1;min-width:0}
+.yo small{display:block;color:#777}
+.avatar{width:64px;height:64px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;
+  justify-content:center;background:#f5a35c;color:#1c1c2a;font-size:28px;font-weight:600}
+.boton{padding:5px 12px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer}
+.boton:hover{background:#eee}
+.interruptor{width:18px;height:18px}
+body.oscuro{background:#202124;color:#e8eaed}
+body.oscuro section,body.oscuro button,body.oscuro .boton,body.oscuro input[type=text],body.oscuro select{background:#35363a;color:#e8eaed;border-color:#5f6368}
+body.oscuro button:hover,body.oscuro .boton:hover{background:#45464a}
+body.oscuro .fila{border-color:#45464a}
+body.oscuro .fila small,body.oscuro .nota,body.oscuro .yo small{color:#9aa0a6}
+</style></head><body><main>
+<h1 data-t="ajustes"></h1>
+
+<section id="perfil" aria-labelledby="h-yo">
+  <h2 id="h-yo" data-t="tu_perfil"></h2>
+  <div class="yo">
+    <span id="avatar" class="avatar"></span>
+    <div class="txt"><strong id="yo-nombre"></strong><small data-t="foto_nota"></small></div>
+    <label class="boton"><span data-t="cambiar_foto"></span><input type="file" id="foto" accept="image/*" hidden></label>
+    <button id="quitar-foto" data-t="quitar_foto"></button>
+  </div>
+</section>
+
+<section id="extensiones" aria-labelledby="h-ext">
+  <h2 id="h-ext" data-t="extensiones"></h2>
+  <div id="lista-ext"><p class="nota" data-t="cargando"></p></div>
+  <p class="nota" data-t="extensiones_nota"></p>
+</section>
+
+<section id="apariencia" aria-labelledby="h-apar">
+  <h2 id="h-apar" data-t="apariencia"></h2>
+  <label class="fila"><input type="checkbox" id="oscuro"> <span data-t="tema_oscuro"></span></label>
+  <label class="fila"><input type="checkbox" id="modo-dark"> <span data-t="modo_dark"></span></label>
+  <p class="nota" data-t="modo_dark_nota"></p>
+</section>
+
+<section aria-labelledby="h-busc">
+  <h2 id="h-busc" data-t="buscador"></h2>
+  <div id="buscadores" role="radiogroup" data-t-title="buscador_predeterminado"></div>
+  <label class="fila"><input type="checkbox" id="sugerencias"> <span data-t="sugerencias"></span></label>
+  <p class="nota" data-t="sugerencias_nota"></p>
+  <form id="nuevo">
+    <strong data-t="agregar_buscador"></strong>
+    <input type="text" id="n-nombre" data-t-ph="nombre" maxlength="40" required>
+    <input type="text" id="n-url" data-t-ph="url_busqueda" required>
+    <input type="text" id="n-sug" data-t-ph="url_sugerencias">
+    <div class="error" id="n-error" role="alert"></div>
+    <button data-t="agregar"></button>
+  </form>
+</section>
+
+<section aria-labelledby="h-idioma">
+  <h2 id="h-idioma" data-t="idioma"></h2>
+  <select id="idioma" data-t-title="idioma"></select>
+  <p class="nota" id="nota-idiomas"></p>
+</section>
+
+<section aria-labelledby="h-favs">
+  <h2 id="h-favs" data-t="favoritos"></h2>
+  <div id="favoritos"></div>
+  <div id="importar"></div>
+</section>
+
+<section aria-labelledby="h-claves" id="claves-sec">
+  <h2 id="h-claves" data-t="claves"></h2>
+  <div id="claves"></div>
+  <p class="nota" data-t="claves_nota"></p>
+</section>
+
+<section aria-labelledby="h-perf">
+  <h2 id="h-perf" data-t="perfiles"></h2>
+  <div id="perfiles"></div>
+  <p class="nota" data-t="perfiles_nota"></p>
+  <form id="nuevo-perfil">
+    <input type="text" id="p-nombre" data-t-ph="nombre_perfil" maxlength="32" required>
+    <div class="error" id="p-error" role="alert"></div>
+    <button data-t="crear_perfil"></button>
+  </form>
+</section>
+</main>
+<p id="estado" role="status"></p>
+<script>
+/*I18N*/
+const D = /*DATOS*/;
+const $ = id => document.getElementById(id);
+const A = D.ajustes;
+let aviso;
+function estado(t) { $('estado').textContent = t; clearTimeout(aviso); aviso = setTimeout(() => $('estado').textContent = '', 1500); }
+function guardar() { ipc.postMessage('ajustes:' + JSON.stringify(A)); estado(tr('guardado')); }
+function boton(clave, fn, desactivado, arg) {
+  const b = document.createElement('button');
+  b.textContent = tr(clave, arg); b.onclick = fn; b.disabled = !!desactivado;
+  return b;
+}
+function fila(titulo, sub, ...extra) {
+  const d = document.createElement('div'), t = document.createElement('div'), s = document.createElement('small');
+  d.className = 'fila'; t.className = 'txt';
+  t.textContent = titulo; s.textContent = sub; // textContent: títulos y URLs pueden venir de páginas ajenas
+  t.append(s); d.append(...extra.filter(x => x.tagName === 'INPUT'), t, ...extra.filter(x => x.tagName !== 'INPUT'));
+  return d;
+}
+const URL_OK = s => /^https:\/\/[^\s]+$/.test(s); // solo https: lo que se busca no viaja en claro
+
+function pintarBuscadores() {
+  $('buscadores').replaceChildren(...A.buscadores.map((b, i) => {
+    const r = document.createElement('input');
+    r.type = 'radio'; r.name = 'buscador'; r.checked = i === A.buscador;
+    r.setAttribute('aria-label', b.nombre);
+    r.onchange = () => { A.buscador = i; guardar(); };
+    return fila(b.nombre, b.url, r, boton('eliminar', () => {
+      A.buscadores.splice(i, 1);
+      if (A.buscador >= i && A.buscador > 0) A.buscador--;
+      guardar(); pintarBuscadores();
+    }, A.buscadores.length === 1));
+  }));
+}
+$('sugerencias').onchange = e => { A.sugerencias = e.target.checked; guardar(); };
+$('oscuro').onchange = e => { A.oscuro = e.target.checked; tema(); guardar(); };
+$('modo-dark').onchange = e => { A.modo_dark = e.target.checked; guardar(); };
+function tema() { document.body.classList.toggle('oscuro', A.oscuro || D.incognito); }
+$('nuevo').onsubmit = e => {
+  e.preventDefault();
+  const nombre = $('n-nombre').value.trim(), url = $('n-url').value.trim(), sugerir = $('n-sug').value.trim();
+  const ok = nombre && URL_OK(url) && url.includes('%s') && (!sugerir || (URL_OK(sugerir) && sugerir.includes('%s')));
+  $('n-error').textContent = ok ? '' : tr('error_buscador');
+  if (!ok) return;
+  A.buscadores.push({ nombre, url, sugerir });
+  $('nuevo').reset(); guardar(); pintarBuscadores();
+};
+
+function pintarIdiomas() {
+  const auto = new Option(tr('idioma_auto'), 'auto');
+  $('idioma').replaceChildren(auto, ...Object.entries(D.idiomas).map(([c, d]) => new Option(`${d._nombre || c} (${c})`, c)));
+  $('idioma').value = A.idioma;
+  $('nota-idiomas').textContent = tr('idiomas_nota', D.carpeta_idiomas);
+}
+$('idioma').onchange = e => { A.idioma = e.target.value; guardar(); pintar(); };
+
+function pintarFavoritos() {
+  $('favoritos').replaceChildren(...(D.favoritos.length ? D.favoritos.map(([titulo, url], i) =>
+    fila(titulo || url, url, boton('eliminar', () => {
+      ipc.postMessage('fav-borrar:' + url);
+      D.favoritos.splice(i, 1); pintarFavoritos();
+    }))) : [Object.assign(document.createElement('p'), { className: 'nota', textContent: tr('sin_favoritos') })]));
+  $('importar').replaceChildren(...D.importables.map(([id, nombre]) =>
+    boton('importar_de', () => { estado(tr('importando')); ipc.postMessage('importar:' + id); }, false, nombre)));
+}
+// Respuesta de main.rs a "importar:": null si no se pudo leer el archivo del otro navegador.
+function importado(r) {
+  if (!r) return estado(tr('importar_error'));
+  D.favoritos.push(...r.nuevos); pintarFavoritos();
+  estado(tr(r.lleno ? 'importar_lleno' : 'importados', r.nuevos.length));
+}
+
+// Solo origen y usuario: la contraseña llega una a una, tras la clave del equipo.
+function pintarClaves() {
+  $('claves').replaceChildren(...(D.claves.length ? D.claves.map(([origen, usuario], i) => {
+    const valor = Object.assign(document.createElement('code'), { textContent: '••••••••', id: 'clave-' + i });
+    return fila(usuario || '—', origen, valor,
+      boton('mostrar', () => ipc.postMessage('clave-ver:' + JSON.stringify([origen, usuario]))),
+      boton('eliminar', () => {
+        ipc.postMessage('clave-borrar:' + JSON.stringify([origen, usuario]));
+        D.claves.splice(i, 1); pintarClaves();
+      }));
+  }) : [Object.assign(document.createElement('p'), { className: 'nota', textContent: tr('sin_claves') })]));
+}
+function mostrarClave([origen, usuario, clave], ok) {
+  if (!ok) return estado(tr('clave_denegada'));
+  const i = D.claves.findIndex(([o, u]) => o === origen && u === usuario);
+  const el = $('clave-' + i);
+  if (!el) return;
+  el.textContent = clave ?? tr('clave_no_encontrada');
+  setTimeout(() => { el.textContent = '••••••••'; }, 30000); // no se queda a la vista
+}
+
+function pintarPerfiles() {
+  $('perfiles').replaceChildren(...D.perfiles.map(p => {
+    const actual = p === D.perfil;
+    return fila((p || tr('perfil_predeterminado')) + (actual ? ' ' + tr('perfil_actual') : ''), '',
+      boton('abrir', () => ipc.postMessage('perfil-abrir:' + p), actual));
+  }));
+}
+const PERFIL_OK = s => /^[\p{L}\p{N}_-][\p{L}\p{N} _-]{0,31}$/u.test(s) && s.trim() === s;
+$('nuevo-perfil').onsubmit = e => {
+  e.preventDefault();
+  const n = $('p-nombre').value.trim();
+  const ok = PERFIL_OK(n) && !D.perfiles.includes(n);
+  $('p-error').textContent = ok ? '' : tr('error_perfil');
+  if (!ok) return;
+  ipc.postMessage('perfil-crear:' + n);
+  D.perfiles.push(n); $('nuevo-perfil').reset(); pintarPerfiles();
+};
+
+// Foto de perfil: recorte cuadrado de 128 px en JPEG; nunca sale del equipo.
+function pintarYo() {
+  const nombre = D.perfil || tr('perfil_principal'), a = $('avatar');
+  $('yo-nombre').textContent = nombre;
+  if (D.avatar) a.replaceChildren(Object.assign(document.createElement('img'), { className: 'avatar', src: D.avatar, alt: '' }));
+  else a.textContent = nombre[0].toUpperCase();
+  $('quitar-foto').disabled = !D.avatar;
+}
+$('foto').onchange = async () => {
+  const f = $('foto').files[0];
+  $('foto').value = '';
+  if (!f) return;
+  try {
+    const img = await createImageBitmap(f), lado = Math.min(img.width, img.height), c = document.createElement('canvas');
+    c.width = c.height = 128;
+    c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 128, 128);
+    D.avatar = c.toDataURL('image/jpeg', 0.85);
+    ipc.postMessage('avatar:' + D.avatar);
+    pintarYo(); estado(tr('guardado'));
+  } catch { estado(tr('error_imagen')); }
+};
+$('quitar-foto').onclick = () => { D.avatar = ''; ipc.postMessage('avatar:'); pintarYo(); estado(tr('guardado')); };
+
+// Llamada desde Rust con las extensiones instaladas: [{id, nombre, activa, reiniciar?}].
+function extensiones(lista) {
+  $('lista-ext').replaceChildren(...(lista.length ? lista.map(x => {
+    const c = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'interruptor', checked: x.activa });
+    c.setAttribute('aria-label', x.nombre);
+    c.onchange = () => { ipc.postMessage('extension:' + x.id + ':' + (c.checked ? 1 : 0)); estado(tr(x.reiniciar ? 'extension_reiniciar' : 'guardado')); };
+    return fila(x.nombre, x.id, c); // textContent dentro de fila(): el nombre lo pone la extensión
+  }) : [Object.assign(document.createElement('p'), { className: 'nota', textContent: tr('sin_extensiones') })]));
+}
+
+function pintar() {
+  traducir(D.idiomas, A.idioma);
+  document.title = tr('ajustes');
+  $('sugerencias').checked = A.sugerencias;
+  $('oscuro').checked = A.oscuro;
+  $('modo-dark').checked = A.modo_dark;
+  tema();
+  pintarBuscadores(); pintarIdiomas(); pintarFavoritos(); pintarClaves(); pintarPerfiles(); pintarYo();
+  $('perfil').hidden = D.incognito; // incógnito no guarda cambios del perfil
+  $('claves-sec').hidden = D.incognito;
+}
+pintar();
+ipc.postMessage('extensiones');
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+</script></body></html>
