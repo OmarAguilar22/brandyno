@@ -76,7 +76,7 @@ fn emergente(f: &Fabrica, id: u32, url: String, opener: wry::NewWindowOpener) ->
 /// Configuración común de toda pestaña: atajos, permisos, descargas, IPC y emergentes.
 fn crear_webview(f: &Fabrica, id: u32, builder: WebViewBuilder<'_>, registrar_nav: bool) -> wry::Result<WebView> {
     let (p0, p1, p2, p4, f3) = (f.proxy.clone(), f.proxy.clone(), f.proxy.clone(), f.proxy.clone(), f.clone());
-    let mut builder = con_extensiones(con_perfil(builder), None)
+    let mut builder = con_extensiones(con_perfil(builder))
         .with_bounds(rects(&f.window).1)
         .with_devtools(DEVTOOLS)
         .with_initialization_script(atajos_js())

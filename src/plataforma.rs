@@ -22,24 +22,19 @@ pub fn carpeta_extensiones() -> Option<PathBuf> {
 }
 
 /// WebView2 exige el mismo ajuste de extensiones en todos los WebViews de un perfil:
-/// todos las habilitan; solo la barra pasa la carpeta para instalarlas.
-pub fn con_extensiones<'a>(builder: WebViewBuilder<'a>, carpeta: Option<&PathBuf>) -> WebViewBuilder<'a> {
+/// todos las habilitan. Las instala `extensiones::instalar`.
+pub fn con_extensiones(builder: WebViewBuilder<'_>) -> WebViewBuilder<'_> {
     #[cfg(target_os = "windows")]
     {
         use wry::WebViewBuilderExtWindows;
         // Argumentos propios: los de wry por defecto desactivan SmartScreen (antiphishing/antimalware).
         // Iguales en todos los WebViews: WebView2 lo exige dentro de un mismo perfil.
-        let builder = builder
+        builder
             .with_additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI")
-            .with_browser_extensions_enabled(true);
-        match carpeta {
-            Some(c) => builder.with_extensions_path(c),
-            None => builder,
-        }
+            .with_browser_extensions_enabled(true)
     }
     #[cfg(not(target_os = "windows"))]
     {
-        let _ = carpeta;
         builder
     }
 }

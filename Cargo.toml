@@ -31,6 +31,7 @@ windows-core = "0.62"
 windows-future = "0.3"
 windows = { version = "0.62", features = ["Foundation", "Security_Credentials_UI", "Win32_Foundation", "Win32_System_WinRT"] }
 keyring = { version = "3", features = ["windows-native"] }
+ring = "0.17" # SHA-256 del id de extensión; ya viene con rustls
 
 # DevTools fuera de las compilaciones para usuarios: solo con `cargo run --release --features devtools`.
 [features]
